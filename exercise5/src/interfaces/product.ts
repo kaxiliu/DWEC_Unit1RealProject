@@ -1,22 +1,36 @@
 import type { Category } from "./category";
+import type { Photo } from "./photo";
+import type { User } from "./user";
 
-export interface ProductPost {
+type Status = 1 | 2 | 3;
+
+export interface ProductInsert {
     title: string;
     description: string;
-    price: number;
     category: number;
+    price: number;
     mainPhoto: string;
 }
 
-export interface Product extends Omit<ProductPost,'category'> {
+export interface TransactionRating {
+    sellerRating?: number;
+    buyerRating?: number;
+    sellerComment?: string;
+    buyerComment?: string;
+    dateTransaction?: string;
+}
+
+export interface Product extends Omit<ProductInsert, "category"> {
     id: number;
-    category: Category
-}
-
-export interface ProductsResponse {
-    products: Product[];
-}
-
-export interface SingleProductResponse {
-    product: Product;
+    category: Category;
+    datePublished: string;
+    status: Status;
+    numVisits: number;
+    owner: User;
+    soldTo?: User;
+    rating?: TransactionRating;
+    photos?: Photo[];
+    distance: number; 
+    mine: boolean;
+    bookmarked: boolean;
 }
