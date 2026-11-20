@@ -8,7 +8,8 @@
     "start": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "format": "prettier --write --cache --parser typescript \"src/**/*.ts\""
+    "format": "prettier --write --cache --parser typescript \"src/**/*.ts\"",
+    "test": "eslint src"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

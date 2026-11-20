@@ -1,5 +1,16 @@
 import { ProductsService } from "./classes/products.service.js";
 import type { Product } from "./interfaces/product.js";
+import { AuthService } from "./classes/auth-service.ts";
+
+const authService = new AuthService();
+const logoutButton = document.getElementById("logout");
+
+logoutButton?.addEventListener("click", (event: Event) => {
+  event.preventDefault();
+
+  authService.logout();
+  location.assign("login.html");  //Redirigir a login.html
+});
 
 const productsService = new ProductsService();
 const container = document.getElementById(
@@ -39,17 +50,17 @@ function addProduct(product: Product): void {
 
 function replaceProducts(products: Product[]): void {
   container.replaceChildren(); // Vaciamos el contenido
-  products.forEach((p) => addProduct(p));
+  products.forEach(p => addProduct(p));
 }
 
-productsService.getAll().then((respProducts) => {
+productsService.getAll().then(respProducts => {
   products = respProducts;
   replaceProducts(products);
 });
 
 search.addEventListener("input", () => {
   const filteredProducts = products.filter(
-    (p) =>
+    p =>
       p.title.toLocaleUpperCase().includes(search.value.toLocaleUpperCase()) ||
       p.description
         .toLocaleUpperCase()
