@@ -1,6 +1,6 @@
-import { CategoriesService } from "./classes/categories.service.js";
-import { ProductsService } from "./classes/products.service.js";
-import type { ProductPost } from "./interfaces/product.js";
+import { CategoriesService } from "./classes/categories.service.ts";
+import { ProductsService } from "./classes/products.service.ts";
+import type { ProductPost } from "./interfaces/product.ts";
 
 const newProductForm = document.getElementById("newProduct") as HTMLFormElement;
 const imgPreview = document.getElementById("imgPreview") as HTMLImageElement;

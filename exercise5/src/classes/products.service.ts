@@ -1,11 +1,11 @@
-import { SERVER } from "../constants.js";
+import { SERVER } from "../constants.ts";
 import type {
     ProductsResponse,
     SingleProductResponse,
     Product,
     ProductPost
-} from "../interfaces/product.js";
-import { Http } from "./http.class.js";
+} from "../interfaces/product.ts";
+import { Http } from "./http.ts";
 
 export class ProductsService {
   #http = new Http();

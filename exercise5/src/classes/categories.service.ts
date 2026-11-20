@@ -1,6 +1,7 @@
-import { SERVER } from "../constants.js";
-import type { CategoriesResponse, Category } from "../interfaces/category.js";
-import { Http } from "./http.class.js";
+import { SERVER } from "../constants.ts";
+import type { Category } from "../interfaces/category.ts";
+import type { CategoriesResponse } from "../interfaces/responses.ts";
+import { Http } from "./http.ts";
 
 export class CategoriesService {
     #http = new Http();
