@@ -1,11 +1,16 @@
 import { SERVER } from "../constants.ts";
-import type {
-    ProductsResponse,
-    SingleProductResponse,
-    Product,
-    ProductPost
-} from "../interfaces/product.ts";
 import { Http } from "./http.ts";
+
+import type { ProductsResponse,SingleProductResponse } from "../interfaces/responses.ts";
+import type { Product, ProductPost } from "../interfaces/product.ts";
+
+export interface ProductsFilter {
+  page: number;
+  sort: string;
+  search: string;
+  user?: number;
+  status?: string;
+}
 
 export class ProductsService {
   #http = new Http();
@@ -25,5 +30,26 @@ export class ProductsService {
 
   async delete(id: number): Promise<void> {
     await this.#http.delete(`${SERVER}/products/${id}`);
+  }
+
+  async get(id: number): Promise<Product> {
+    const resp = await this.#http.get<SingleProductResponse>(
+      `${SERVER}/products/${id}`
+    );
+    return resp.product;
+  }
+
+  
+  //Use URLSearchParams to build the request URL with search parameters(page, search, sort)
+  async getPage(filter: ProductsFilter): Promise<ProductsResponse> {
+    const params = new URLSearchParams({
+      page: String(filter.page),
+      sort: filter.sort,
+      search: filter.search,
+    });
+    if (filter.user !== undefined) params.append("user", String(filter.user));
+    if (filter.status) params.append("status", filter.status);
+
+    return this.#http.get<ProductsResponse>(`${SERVER}/products?${params.toString()}` );
   }
 }
