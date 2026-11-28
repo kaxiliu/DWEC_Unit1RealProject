@@ -50,6 +50,23 @@ export class ProductsService {
     if (filter.user !== undefined) params.append("user", String(filter.user));
     if (filter.status) params.append("status", filter.status);
 
-    return this.#http.get<ProductsResponse>(`${SERVER}/products?${params.toString()}` );
+    return this.#http.get<ProductsResponse>(
+      `${SERVER}/products?${params.toString()}`
+    );
+  }
+
+  //Product details page
+  async bookmark(id: number): Promise<void> {
+    await this.#http.post<void, undefined>(
+      `${SERVER}/products/${id}/bookmarks`
+    );
+  }
+
+  async unbookmark(id: number): Promise<void> {
+    await this.#http.delete(`${SERVER}/products/${id}/bookmarks`);
+  }
+
+  async buy(id: number): Promise<void> {
+    await this.#http.put<void, undefined>(`${SERVER}/products/${id}/buy`);
   }
 }
