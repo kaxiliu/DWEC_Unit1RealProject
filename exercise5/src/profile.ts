@@ -68,13 +68,8 @@ async function loadUser(): Promise<void> {
   const user = await userService.getProfile(
     idParam ? Number(idParam) : undefined
   );
-  console.log("me:", user.me);
   showUser(user);
 }
-
-
-
-
 
 //Profile Form
 function openProfileForm(): void {
@@ -90,8 +85,6 @@ function closeProfileForm(): void {
   profileForm.classList.add("d-none");
   profileInfo.classList.remove("d-none");
 }
-
-
 
 //Password Form
 function openPasswordForm(): void {
@@ -201,14 +194,11 @@ formPassword.addEventListener("submit", event => {
   savePassword(event).catch(console.error);
 });
 
-
-
 //Log Out
 logoutLink.addEventListener("click", event => {
   event.preventDefault();
   authService.logout();
   location.assign("login.html"); //Redirigir a login.html
 });
-
 
 loadUser().catch(console.error);

@@ -13,7 +13,8 @@ export class UserService {
 
   async getProfile(id?: number): Promise<User> {
     // const resp = await this.#http.get<UserResponse>(`${SERVER}/users/${id}`);
-    const url = id === undefined ? `${SERVER}/users/me` : `${SERVER}/users/${id}`;
+    const url =
+      id === undefined ? `${SERVER}/users/me` : `${SERVER}/users/${id}`;
     const resp = await this.#http.get<UserResponse>(url);
     return resp.user;
   }

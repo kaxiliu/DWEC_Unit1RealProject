@@ -4,7 +4,7 @@ import type { ProductPost } from "./interfaces/product.ts";
 
 const newProductForm = document.getElementById("newProduct") as HTMLFormElement;
 const imgPreview = document.getElementById("imgPreview") as HTMLImageElement;
-const imageInput = newProductForm.image as HTMLInputElement; 
+const imageInput = newProductForm.image as HTMLInputElement;
 
 const categoriesService = new CategoriesService();
 const productsService = new ProductsService();
@@ -15,15 +15,10 @@ function loadImage(event: Event): void {
   imgPreview.classList.add("d-none");
 
   if (file) {
-    
     if (!file.type.startsWith("image")) {
-      imageInput.setCustomValidity(
-        "File must be an image"
-      );
+      imageInput.setCustomValidity("File must be an image");
     } else if (file.size > 200000) {
-      imageInput.setCustomValidity(
-        "You can't add an image larger than 200KB"
-      );
+      imageInput.setCustomValidity("You can't add an image larger than 200KB");
     } else {
       imageInput.setCustomValidity("");
 
@@ -60,8 +55,8 @@ async function sendForm(event: Event): Promise<void> {
 imageInput.addEventListener("change", loadImage);
 newProductForm.addEventListener("submit", sendForm);
 
-categoriesService.getAll().then((categories) =>
-  categories.forEach((c) => {
+categoriesService.getAll().then(categories =>
+  categories.forEach(c => {
     const option = document.createElement("option");
     option.value = "" + c.id;
     option.append(c.name);

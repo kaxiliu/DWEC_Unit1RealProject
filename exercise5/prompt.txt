@@ -1,0 +1,93 @@
+Prompt AGENTS.md
+
+Lee todo el código fuente actual del proyecto (en especial los archivos de src/classes, src/interfaces y los .ts de cada página, además de index.html, login.html y demás páginas), y después genera en la raíz del proyecto un archivo AGENTS.md.
+
+El objetivo de AGENTS.md es que cualquier agente de IA o desarrollador que participe en este proyecto más adelante pueda mantener un estilo de código coherente con el existente. Resume únicamente prácticas que existan realmente en el código; no inventes normas que el proyecto no siga.
+
+Estructura requerida:
+
+1. Descripción del proyecto
+   - Nombre y finalidad (SanviPop, marketplace de compraventa de productos)
+   - Stack tecnológico: TypeScript, Vite, Bootstrap, OpenLayers, ESLint, Prettier
+   - Dirección del servicio backend: http://localhost:3000
+
+2. Estructura de directorios
+   - Lista los archivos de src/classes, src/interfaces y demás carpetas relevantes, y describe la responsabilidad de cada uno
+
+3. Estilo de código
+   - Convenciones de nombres (variables, funciones y archivos: mayúsculas/minúsculas y uso de guiones)
+   - Escritura de campos privados (por ejemplo #http)
+   - Obtención de elementos del DOM (por ejemplo document.getElementById con aserción "as"; campos de formulario con form.elements.namedItem)
+   - Requisitos de tipado (evitar any; interfaces en src/interfaces)
+   - Idioma de los comentarios (indica el idioma que realmente se usa en el proyecto)
+   - Configuración de Prettier (comillas, punto y coma, coma final, paréntesis en funciones flecha, etc.)
+
+4. Convenciones de arquitectura
+   - Capa de servicios: qué tipo de endpoints gestiona cada clase (ProductsService, UserService, AuthService, RatingsService, CategoriesService)
+   - Los scripts de página solo leen el DOM, llaman a los servicios y renderizan resultados; no llaman directamente a fetch
+   - Uso de los genéricos de Http: get<T>, post<T, U>
+   - Comprobación de sesión: las páginas usan AuthService.checkToken y redirigen a login.html si falla
+
+5. Errores y asincronía
+   - Uso de async/await o de .then/.catch
+   - Las llamadas asíncronas de nivel superior deben terminar en .catch(console.error) o un tratamiento equivalente, para cumplir ESLint
+   - Avisos al usuario mediante alert y forma de tratar los mensajes de error
+
+6. Plantillas y renderizado
+   - Clonación de tarjetas con <template> (cloneNode, firstElementChild, querySelector para rellenar)
+   - Escribir texto con textContent; prohibido usar innerHTML con datos de usuario (prevención de XSS)
+   - Mostrar y ocultar elementos con classList.toggle("d-none", ...)
+
+7. Prohibiciones
+   - No modificar la estructura de los archivos HTML sin confirmación
+   - No usar any
+   - No guardar el token con otro mecanismo distinto de localStorage
+   - No escribir fetch directamente en los scripts de página
+
+8. Comandos de verificación
+   - Función y orden de ejecución de npm run format, npm run test y npm run build
+
+Redacta AGENTS.md en español. Para cada regla, incluye un ejemplo breve extraído del código existente. Si algún punto no tiene una práctica consistente en el código, escribe "Sin práctica unificada" en lugar de suponer una.
+
+
+
+
+Prompt ratings.html
+
+Lee AGENTS.md y el código existente del proyecto (especialmente src/classes/http.ts, src/classes/ratings-service.ts, src/classes/auth-service.ts, src/interfaces/rating.ts, y una página ya terminada como index.html con su index.ts). Después crea una nueva página ratings.html y su script src/ratings.ts.
+
+Requisitos funcionales:
+- La página muestra las valoraciones que el usuario ha recibido de otros usuarios.
+- Obtén los datos con GET http://localhost:3000/ratings/user/me (el servidor está en http://localhost:3000).
+- Cada valoración debe mostrar: nombre y foto de quien la escribió, puntuación (estrellas y número sobre 5), comentario y fecha de la transacción si está disponible.
+- Si no hay valoraciones, muestra un mensaje indicándolo.
+- Si el usuario no ha iniciado sesión, redirige a login.html (usa AuthService.checkToken, igual que el resto de páginas).
+- Incluye la barra de navegación con los mismos enlaces y el botón Logout que las demás páginas.
+
+Restricciones:
+- Reutiliza RatingsService; si necesitas un método nuevo (por ejemplo getMine()), añádelo a esa clase, no hagas fetch en la página.
+- Usa <template> para las tarjetas, clonándolas como en index.ts. Escribe el texto con textContent, nunca con innerHTML.
+- Muestra y oculta elementos con classList.toggle("d-none", ...).
+- No uses any. Tipa las respuestas con las interfaces existentes en src/interfaces/responses.ts.
+- Accede a los elementos con document.getElementById y as, y a los campos con querySelector.
+- Usa Intl.DateTimeFormat("es-ES") para las fechas y .catch(console.error) en las llamadas asíncronas de nivel superior.
+- Mantén el estilo de Prettier del proyecto (comillas dobles, punto y coma, tabWidth 2, trailingComma es5, arrowParens avoid).
+- No modifiques ningún otro archivo HTML ni .ts existente, salvo que sea estrictamente necesario, y en ese caso indícalo explícitamente.
+
+Entregables:
+1. ratings.html completo.
+2. src/ratings.ts completo.
+3. Los cambios exactos en ratings-service.ts, si los hay.
+4. Una lista de los supuestos que hiciste sobre la estructura de la respuesta del servidor.
+
+Antes de escribir código, resume en 5 líneas cómo vas a aplicar AGENTS.md para comprobar que lo has seguido.
+
+
+Por qué las fotos de perfil en ratings.html están desalineadas? corregirlo
+
+
+
+
+
+
+

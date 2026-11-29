@@ -11,6 +11,7 @@ export default defineConfig({
         "add-product": fileURLToPath(new URL("add-product.html", import.meta.url)),
         "product-detail": fileURLToPath(new URL("product-detail.html", import.meta.url)),
         profile: fileURLToPath(new URL("profile.html", import.meta.url)),
+        ratings: fileURLToPath(new URL("ratings.html", import.meta.url)),
       },
     },
   },

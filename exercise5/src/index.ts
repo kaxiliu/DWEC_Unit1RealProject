@@ -1,12 +1,16 @@
 import { AuthService } from "./classes/auth-service.ts";
 import { ProductsService } from "./classes/products.service.ts";
 import type { Product } from "./interfaces/product.ts";
-
+import { Logout } from "./utils.ts";
 const authService = new AuthService();
-const productsService = new ProductsService(); 
+const productsService = new ProductsService();
 
-const container = document.getElementById("productsContainer") as HTMLDivElement;
-const cardTemplate = document.getElementById("productTemplate") as HTMLTemplateElement;
+const container = document.getElementById(
+  "productsContainer"
+) as HTMLDivElement;
+const cardTemplate = document.getElementById(
+  "productTemplate"
+) as HTMLTemplateElement;
 const logoutLink = document.getElementById("logout") as HTMLAnchorElement;
 
 const loadMoreBtn = document.getElementById("loadMore") as HTMLButtonElement;
@@ -14,7 +18,6 @@ const searchForm = document.getElementById("searchForm") as HTMLFormElement;
 const searchInput = document.getElementById("search") as HTMLInputElement;
 const orderSelect = document.getElementById("order") as HTMLSelectElement;
 const filterInfo = document.getElementById("filterInfo") as HTMLDivElement;
-
 
 const urlParams = new URLSearchParams(location.search);
 
@@ -38,9 +41,11 @@ const dateFormatter = new Intl.DateTimeFormat("es-ES", {
   minute: "2-digit",
 });
 
-// Distance must be formatted as a number with 2 decimals 
-const distanceFormatter = new Intl.NumberFormat("es-ES", {minimumFractionDigits: 2, maximumFractionDigits: 2,});
-
+// Distance must be formatted as a number with 2 decimals
+const distanceFormatter = new Intl.NumberFormat("es-ES", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 /** Data display by card */
 function createCard(product: Product): HTMLElement {
@@ -49,10 +54,11 @@ function createCard(product: Product): HTMLElement {
 
   //The image and the title are inside links
   const detailUrl = `product-detail.html?id=${product.id}`;
-  //The seller avatar and name 
+  //The seller avatar and name
   const profileUrl = `profile.html?id=${product.owner.id}`;
 
-  const productLink = card.querySelector<HTMLAnchorElement>(".product-img-link");
+  const productLink =
+    card.querySelector<HTMLAnchorElement>(".product-img-link");
   productLink?.setAttribute("href", detailUrl);
 
   const img = card.querySelector<HTMLImageElement>(".card-img-top");
@@ -64,7 +70,10 @@ function createCard(product: Product): HTMLElement {
   titleLink?.append(product.title);
 
   card.querySelector(".badge")?.append(product.category.name);
-  const priceFormatter = new Intl.NumberFormat("es-ES", {style: "currency",currency: "EUR",});
+  const priceFormatter = new Intl.NumberFormat("es-ES", {
+    style: "currency",
+    currency: "EUR",
+  });
   card.querySelector(".fs-5")?.append(priceFormatter.format(product.price));
   card.querySelector(".card-text")?.append(product.description);
 
@@ -76,13 +85,13 @@ function createCard(product: Product): HTMLElement {
   sellerName?.setAttribute("href", profileUrl);
   sellerName?.append(product.owner.name);
 
-  card.querySelector(".card-footer small.text-muted")?.append(
-    dateFormatter.format(new Date(product.datePublished))
-  );
+  card
+    .querySelector(".card-footer small.text-muted")
+    ?.append(dateFormatter.format(new Date(product.datePublished)));
   card.querySelector(".views")?.append(String(product.numVisits));
-  card.querySelector(".distance")?.append(
-    `${distanceFormatter.format(product.distance)} km`
-  );
+  card
+    .querySelector(".distance")
+    ?.append(`${distanceFormatter.format(product.distance)} km`);
 
   const deleteBtn = card.querySelector<HTMLButtonElement>(".delete");
   if (deleteBtn) {
@@ -95,10 +104,11 @@ function createCard(product: Product): HTMLElement {
   return card;
 }
 
-
-
 //Delete the product
-async function deleteProduct(product: Product, card: HTMLElement): Promise<void> {
+async function deleteProduct(
+  product: Product,
+  card: HTMLElement
+): Promise<void> {
   if (!confirm(`¿Seguro que quieres eliminar "${product.title}"?`)) return;
 
   try {
@@ -148,90 +158,25 @@ async function resetAndLoad(): Promise<void> {
   await fetchPage(1);
 }
 
-
 //Submit the form  And Reload
 searchForm.addEventListener("submit", event => {
   event.preventDefault();
   state.search = searchInput.value.trim();
   state.sort = orderSelect.value;
-  resetAndLoad()
-          .catch(() => alert("Could not load products. Please try again."));
+  resetAndLoad().catch(() =>
+    alert("Could not load products. Please try again.")
+  );
 });
 
 //Implement the "Load more products" button to fetch the next page
 loadMoreBtn.addEventListener("click", () => {
-  fetchPage(state.page + 1)
-          .catch(() => alert("Could not load more products."));
+  fetchPage(state.page + 1).catch(() => alert("Could not load more products."));
 });
 
 //Log Out
-logoutLink.addEventListener("click", event => {
-  event.preventDefault();
-  authService.logout();
-  location.assign("login.html");  //Redirigir a login.html
-});
-
+Logout(logoutLink);
 
 authService
   .checkToken()
   .then(() => resetAndLoad())
   .catch(() => location.assign("login.html"));
-
-/*
-const productsService = new ProductsService();
-const container = document.getElementById(
-  "products-container"
-) as HTMLDivElement;
-const search = document.getElementById("search") as HTMLInputElement;
-const cardTemplate = document.getElementById(
-  "product-template"
-) as HTMLTemplateElement;
-
-let products: Product[] = [];
-
-function addProduct(product: Product): void {
-  const card = (cardTemplate.content.cloneNode(true) as DocumentFragment)
-    .firstElementChild as HTMLDivElement;
-
-  const formattedPrice = Intl.NumberFormat("en-US", {
-    currency: "EUR",
-    style: "currency",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(product.price);
-
-  card.querySelector(".card-img-top")?.setAttribute("src", product.mainPhoto);
-  card.querySelector(".card-title")?.append(product.title);
-  card.querySelector(".card-text")?.append(product.description);
-  card.querySelector(".category")?.append(product.category.name);
-  card.querySelector(".price")?.append(formattedPrice);
-
-  card.querySelector(".btn-delete")?.addEventListener("click", async () => {
-    await productsService.delete(product.id);
-    card.remove();
-  });
-
-  container.append(card);
-}
-
-function replaceProducts(products: Product[]): void {
-  container.replaceChildren(); // Vaciamos el contenido
-  products.forEach((p) => addProduct(p));
-}
-
-productsService.getAll().then((respProducts) => {
-  products = respProducts;
-  replaceProducts(products);
-});
-
-search.addEventListener("input", () => {
-  const filteredProducts = products.filter(
-    (p) =>
-      p.title.toLocaleUpperCase().includes(search.value.toLocaleUpperCase()) ||
-      p.description
-        .toLocaleUpperCase()
-        .includes(search.value.toLocaleUpperCase())
-  );
-  replaceProducts(filteredProducts);
-});
-*/

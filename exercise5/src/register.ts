@@ -39,7 +39,6 @@ function loadImage(event: Event): void {
   } else {
     photoInput.setCustomValidity("");
 
-
     const reader = new FileReader();
     reader.addEventListener("load", () => {
       photoBase64 = reader.result as string;
@@ -60,8 +59,7 @@ async function loadLocation(): Promise<void> {
 
     latInput.value = coords.latitude.toString();
     lngInput.value = coords.longitude.toString();
-
- } catch (error) {
+  } catch (error) {
     console.error(error);
   }
 }
@@ -109,6 +107,11 @@ emailInput.addEventListener("input", checkEmailsMatch);
 email2Input.addEventListener("input", checkEmailsMatch);
 photoInput.addEventListener("change", loadImage);
 
-
 // Obtener ubicación al cargar la página
 loadLocation().catch(console.error);
+
+// Si ya hay sesión válida, redirigir a index.html
+authService
+  .checkToken()
+  .then(() => location.assign("index.html"))
+  .catch(console.error);

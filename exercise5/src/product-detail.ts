@@ -6,6 +6,7 @@ import { MapService } from "./classes/map-service.ts";
 import type { User } from "./interfaces/user.ts";
 import type { TransactionRating } from "./interfaces/product.ts";
 import { UserService } from "./classes/user-service.ts";
+import { Logout } from "./utils.ts";
 
 const productsService = new ProductsService();
 const ratingsService = new RatingsService();
@@ -13,17 +14,20 @@ const authService = new AuthService();
 const userService = new UserService();
 const productId = Number(new URLSearchParams(location.search).get("id"));
 
-
 const mainPhoto = document.getElementById("mainPhoto") as HTMLImageElement;
 const category = document.getElementById("category") as HTMLSpanElement;
 const status = document.getElementById("status") as HTMLSpanElement;
 const bookmarkBtn = document.getElementById("bookmarkBtn") as HTMLButtonElement;
 const title = document.getElementById("title") as HTMLHeadingElement;
 const price = document.getElementById("price") as HTMLHeadingElement;
-const description = document.getElementById("description") as HTMLParagraphElement;
+const description = document.getElementById(
+  "description"
+) as HTMLParagraphElement;
 const buyBtn = document.getElementById("buyProduct") as HTMLButtonElement;
 const deleteBtn = document.getElementById("deleteProduct") as HTMLButtonElement;
-const datePublished = document.getElementById("datePublished") as HTMLSpanElement;
+const datePublished = document.getElementById(
+  "datePublished"
+) as HTMLSpanElement;
 const numVisits = document.getElementById("numVisits") as HTMLSpanElement;
 const distance = document.getElementById("distance") as HTMLSpanElement;
 
@@ -31,21 +35,40 @@ const ownerPhoto = document.getElementById("ownerPhoto") as HTMLImageElement;
 const ownerName = document.getElementById("ownerName") as HTMLDivElement;
 const ownerEmail = document.getElementById("ownerEmail") as HTMLElement;
 
-const transactionCard = document.getElementById("transactionCard") as HTMLDivElement;
-const dateTransaction = document.getElementById("dateTransaction") as HTMLSpanElement;
+const transactionCard = document.getElementById(
+  "transactionCard"
+) as HTMLDivElement;
+const dateTransaction = document.getElementById(
+  "dateTransaction"
+) as HTMLSpanElement;
 const ratingsRow = document.getElementById("ratingsRow") as HTMLDivElement;
-const pendingRatingCard = document.getElementById("pendingRatingCard") as HTMLDivElement;
-const btnRateTransaction = document.getElementById("btnRateTransaction") as HTMLButtonElement;
+const pendingRatingCard = document.getElementById(
+  "pendingRatingCard"
+) as HTMLDivElement;
+const btnRateTransaction = document.getElementById(
+  "btnRateTransaction"
+) as HTMLButtonElement;
 
-const ratingFormContainer = document.getElementById("ratingFormContainer") as HTMLDivElement;
+const ratingFormContainer = document.getElementById(
+  "ratingFormContainer"
+) as HTMLDivElement;
 const ratingForm = document.getElementById("ratingForm") as HTMLFormElement;
-const ratingComment = document.getElementById("ratingComment") as HTMLTextAreaElement;
-const btnCancelRating = document.getElementById("btnCancelRating") as HTMLButtonElement;
+const ratingComment = document.getElementById(
+  "ratingComment"
+) as HTMLTextAreaElement;
+const btnCancelRating = document.getElementById(
+  "btnCancelRating"
+) as HTMLButtonElement;
 
-const ratingTemplate = document.getElementById("ratingTemplate") as HTMLTemplateElement;
+const ratingTemplate = document.getElementById(
+  "ratingTemplate"
+) as HTMLTemplateElement;
 
 const logoutLink = document.getElementById("logout") as HTMLAnchorElement;
-const priceFormatter = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR",});
+const priceFormatter = new Intl.NumberFormat("es-ES", {
+  style: "currency",
+  currency: "EUR",
+});
 
 //  The date must be formatted in spanish
 const dateFormatter = new Intl.DateTimeFormat("es-ES", {
@@ -62,7 +85,6 @@ const distanceFormatter = new Intl.NumberFormat("es-ES", {
   maximumFractionDigits: 2,
 });
 
-
 let currentProduct: Product | null = null;
 let currentOwnerId: number | null = null;
 let mapService: MapService | null = null;
@@ -73,11 +95,18 @@ function showProduct(product: Product): void {
   mainPhoto.src = product.mainPhoto;
   mainPhoto.alt = product.title;
   category.textContent = product.category.name;
-  status.textContent = product.status === 1 ? "On sale" : product.status === 3 ? "Sold" : "Reserved";
+  status.textContent =
+    product.status === 1
+      ? "On sale"
+      : product.status === 3
+        ? "Sold"
+        : "Reserved";
   title.textContent = product.title;
   price.textContent = priceFormatter.format(product.price);
   description.textContent = product.description;
-  datePublished.textContent = dateFormatter.format(new Date(product.datePublished));
+  datePublished.textContent = dateFormatter.format(
+    new Date(product.datePublished)
+  );
   numVisits.textContent = String(product.numVisits);
   distance.textContent = distanceFormatter.format(product.distance);
 
@@ -85,7 +114,7 @@ function showProduct(product: Product): void {
   ownerPhoto.alt = product.owner.name;
   ownerName.textContent = product.owner.name;
   ownerEmail.textContent = product.owner.email;
-  
+
   //The “Save” button
   bookmarkBtn.classList.toggle("active", product.bookmarked);
   // The “Buy” button
@@ -96,7 +125,6 @@ function showProduct(product: Product): void {
   currentOwnerId = product.owner.id;
 }
 
-
 async function getProduct(): Promise<void> {
   const product = await productsService.get(productId);
   currentProduct = product;
@@ -105,7 +133,6 @@ async function getProduct(): Promise<void> {
   showTransaction(product);
   showPendingRating(product);
 }
-
 
 //Click to change bookmark status
 function toggleBookmark(): void {
@@ -140,7 +167,8 @@ function buyProduct(): void {
 
 function deleteProduct(): void {
   if (!currentProduct) return;
-  if (!confirm(`Are you sure you want to delete "${currentProduct.title}"?`)) return;
+  if (!confirm(`Are you sure you want to delete "${currentProduct.title}"?`))
+    return;
 
   productsService
     .delete(currentProduct.id)
@@ -151,10 +179,10 @@ function deleteProduct(): void {
     });
 }
 
-//The seller avatar and name 
+//The seller avatar and name
 function openSellerProfile(): void {
   if (currentOwnerId === null) return;
-  location.assign(`profile.html?id=${currentOwnerId}`); // corresponding user id 
+  location.assign(`profile.html?id=${currentOwnerId}`); // corresponding user id
 }
 
 //Seller’s location
@@ -167,15 +195,23 @@ function showSellerMap(owner: User): void {
 }
 
 //Create the card with the ratings
-function createRatingCard(role: string, user: User, 
-                        score: number, comment: string): HTMLElement {
+function createRatingCard(
+  role: string,
+  user: User,
+  score: number,
+  comment: string
+): HTMLElement {
   const fragment = ratingTemplate.content.cloneNode(true) as DocumentFragment;
   const card = fragment.firstElementChild as HTMLElement;
 
-  card.querySelector<HTMLImageElement>(".rating-photo")?.setAttribute("src", user.photo);
+  card
+    .querySelector<HTMLImageElement>(".rating-photo")
+    ?.setAttribute("src", user.photo);
   card.querySelector(".rating-name")?.append(`${role}: ${user.name}`);
   card.querySelector(".rating-email")?.append(user.email);
-  card.querySelector(".rating-stars")?.append("★".repeat(score) + "☆".repeat(5 - score));
+  card
+    .querySelector(".rating-stars")
+    ?.append("★".repeat(score) + "☆".repeat(5 - score));
   card.querySelector(".rating-score")?.append(`${score}/5`);
   card.querySelector(".rating-comment")?.append(comment);
 
@@ -188,7 +224,9 @@ function showTransaction(product: Product): void {
   if (!sold || !product.rating) return;
 
   if (product.rating.dateTransaction) {
-    dateTransaction.textContent = dateFormatter.format(new Date(product.rating.dateTransaction));
+    dateTransaction.textContent = dateFormatter.format(
+      new Date(product.rating.dateTransaction)
+    );
   }
 
   ratingsRow.querySelectorAll(".rating-card").forEach(card => card.remove());
@@ -200,31 +238,37 @@ function showTransaction(product: Product): void {
 
   //User who bought this product
   if (product.soldTo && buyerRating != null) {
-    cards.push(createRatingCard("Buyer", 
-      product.soldTo, buyerRating, buyerComment ?? ""));
+    cards.push(
+      createRatingCard("Buyer", product.soldTo, buyerRating, buyerComment ?? "")
+    );
   }
   //Seller
   if (sellerRating != null) {
-    cards.push(createRatingCard("Seller", 
-      product.owner, sellerRating, sellerComment ?? ""));
+    cards.push(
+      createRatingCard(
+        "Seller",
+        product.owner,
+        sellerRating,
+        sellerComment ?? ""
+      )
+    );
   }
 
   ratingsRow.prepend(...cards);
 }
 //Show the pending rating message
 function showPendingRating(product: Product): void {
- 
   const rating: TransactionRating = product.rating ?? {};
   const isSeller = product.mine;
   const isBuyer = product.soldTo?.id === myId;
-  const needsReview = product.status === 3
-   &&((isSeller && rating.sellerRating == null) || (isBuyer && rating.buyerRating == null));
+  const needsReview =
+    product.status === 3 &&
+    ((isSeller && rating.sellerRating == null) ||
+      (isBuyer && rating.buyerRating == null));
 
   pendingRatingCard.classList.toggle("d-none", !needsReview);
   ratingFormContainer.classList.add("d-none");
 }
-
-
 
 bookmarkBtn.addEventListener("click", toggleBookmark);
 buyBtn.addEventListener("click", buyProduct);
@@ -262,25 +306,23 @@ ratingForm.addEventListener("submit", event => {
     });
 });
 
-
-
 async function loadCurrentUser(): Promise<void> {
   const me = await userService.getProfile();
   myId = me.id;
 }
 
 //Log Out
-logoutLink.addEventListener("click", event => {
-  event.preventDefault();
-  authService.logout();
-  location.assign("login.html");  //Redirigir a login.html
-});
-
+Logout(logoutLink);
 
 if (!productId) {
   location.assign("index.html"); //redirect to index.html
 } else {
-  loadCurrentUser()
-    .then(() => getProduct())
-    .catch(console.error);
+  authService
+    .checkToken()
+    .then(() =>
+      loadCurrentUser()
+        .then(() => getProduct())
+        .catch(console.error)
+    )
+    .catch(() => location.assign("login.html"));
 }

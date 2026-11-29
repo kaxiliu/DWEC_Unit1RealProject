@@ -4,10 +4,12 @@ import type { CategoriesResponse } from "../interfaces/responses.ts";
 import { Http } from "./http.ts";
 
 export class CategoriesService {
-    #http = new Http();
+  #http = new Http();
 
-    async getAll(): Promise<Category[]> {
-        const resp = await this.#http.get<CategoriesResponse>(`${SERVER}/categories`);
-        return resp.categories;
-    }
+  async getAll(): Promise<Category[]> {
+    const resp = await this.#http.get<CategoriesResponse>(
+      `${SERVER}/categories`
+    );
+    return resp.categories;
+  }
 }

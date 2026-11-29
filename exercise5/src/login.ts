@@ -24,7 +24,6 @@ async function sendForm(event: Event): Promise<void> {
     // Sin ubicación ,login sin coordenadas
   }
 
-
   try {
     await authService.login(loginData);
     location.assign("index.html"); //Redirigir a index.html

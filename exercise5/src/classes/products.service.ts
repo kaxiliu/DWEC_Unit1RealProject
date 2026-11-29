@@ -1,7 +1,10 @@
 import { SERVER } from "../constants.ts";
 import { Http } from "./http.ts";
 
-import type { ProductsResponse,SingleProductResponse } from "../interfaces/responses.ts";
+import type {
+  ProductsResponse,
+  SingleProductResponse,
+} from "../interfaces/responses.ts";
 import type { Product, ProductPost } from "../interfaces/product.ts";
 
 export interface ProductsFilter {
@@ -39,7 +42,6 @@ export class ProductsService {
     return resp.product;
   }
 
-  
   //Use URLSearchParams to build the request URL with search parameters(page, search, sort)
   async getPage(filter: ProductsFilter): Promise<ProductsResponse> {
     const params = new URLSearchParams({
